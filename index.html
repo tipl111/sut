@@ -1,0 +1,1054 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Система учёта заявок технической поддержки · МБОДО СЮТ</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎧</text></svg>">
+<style>
+:root{--bg:#eef2f8;--card:#fff;--ink:#1a2440;--muted:#5b6b85;--line:#dde5ef;--acc:#2563eb;--acc-d:#1d4ed8;--ok:#16a34a;--warn:#d97706;--err:#dc2626;--r:14px;--sh:0 1px 2px rgba(26,36,64,.06),0 8px 24px rgba(26,36,64,.07)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif}
+button{font:inherit}
+input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{margin:0}
+/* ── Вход ── */
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(140deg,#dfe9fb 0%,#f2f6fd 45%,#e8f1ee 100%)}
+.login-box{width:100%;max-width:430px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh);padding:clamp(22px,5vw,34px)}
+.login-logo{width:54px;height:54px;border-radius:14px;background:linear-gradient(135deg,#2563eb,#0e7490);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.25rem;letter-spacing:.5px}
+.login-box h1{font-size:clamp(1.15rem,4vw,1.35rem);margin:14px 0 4px;line-height:1.25}
+.login-sub{color:var(--muted);font-size:.9rem;margin:0 0 18px}
+.login-err{background:#fee2e2;color:#b91c1c;border-radius:10px;padding:8px 12px;font-size:.86rem;margin-bottom:10px}
+.demo{margin-top:18px;border-top:1px dashed var(--line);padding-top:14px}
+.demo-title{font-size:.8rem;color:var(--muted);margin:0 0 8px}
+.demo-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.demo-btn{border:1px solid var(--line);background:#f8fafc;border-radius:10px;padding:6px 10px;font-size:.76rem;cursor:pointer;text-align:left;color:var(--ink);line-height:1.35}
+.demo-btn:hover{border-color:var(--acc);background:#eff6ff}
+.demo-btn b{display:block;font-size:.82rem}
+.demo-btn span{color:var(--muted)}
+.login-foot{margin:16px 0 0;font-size:.72rem;color:var(--muted);line-height:1.45}
+/* ── Поля ── */
+.field{display:block;margin-bottom:12px}
+.field span{display:block;font-size:.8rem;font-weight:600;color:var(--muted);margin-bottom:4px}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:#fff;outline:none}
+.field textarea{min-height:88px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+.c-input{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-height:72px;resize:vertical;outline:none}
+.c-input:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+/* ── Кнопки ── */
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid transparent;border-radius:10px;padding:9px 16px;font-weight:600;cursor:pointer;background:var(--acc);color:#fff}
+.btn:hover{background:var(--acc-d)}
+.btn.alt{background:#fff;color:var(--ink);border-color:var(--line)}
+.btn.alt:hover{border-color:var(--acc);color:var(--acc)}
+.btn.danger{background:#fff;color:var(--err);border-color:#fecaca}
+.btn.danger:hover{background:#fef2f2}
+.btn.sm{padding:5px 10px;font-size:.8rem;border-radius:8px}
+.btn-block{width:100%;justify-content:center}
+.btn:disabled{opacity:.5;cursor:default}
+/* ── Каркас приложения ── */
+#view-app{display:flex;min-height:100vh}
+.sidebar{width:232px;flex:0 0 232px;background:var(--card);border-right:1px solid var(--line);display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.side-logo{display:flex;gap:10px;align-items:center;padding:16px 16px 14px;border-bottom:1px solid var(--line)}
+.logo-badge{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#2563eb,#0e7490);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.95rem;flex:0 0 38px}
+.side-logo b{display:block;font-size:.95rem}
+.side-logo span{font-size:.72rem;color:var(--muted)}
+#side-nav{padding:10px;flex:1;overflow:auto}
+.nav-item{display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;border:0;background:none;border-radius:10px;cursor:pointer;color:var(--ink);font-weight:600;font-size:.9rem;text-align:left}
+.nav-item:hover{background:#f1f5fb}
+.nav-item.active{background:#e7efff;color:var(--acc-d)}
+.nav-item svg{flex:0 0 18px;width:18px;height:18px}
+.nav-badge{margin-left:auto;background:var(--err);color:#fff;border-radius:999px;font-size:.68rem;padding:1px 7px;font-weight:700}
+.side-user{border-top:1px solid var(--line);padding:12px 16px;display:flex;gap:10px;align-items:center}
+.avatar{width:36px;height:36px;border-radius:50%;background:#e0e9ff;color:var(--acc-d);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.8rem;flex:0 0 36px}
+.side-user b{display:block;font-size:.82rem;line-height:1.2}
+.side-user span{font-size:.72rem;color:var(--muted)}
+.btn-logout{margin-left:auto;border:0;background:none;color:var(--muted);cursor:pointer;font-size:.78rem;text-decoration:underline;padding:0}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:12px clamp(14px,3vw,26px)}
+#page-title{font-size:clamp(1.05rem,3vw,1.3rem);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.user-chip{display:flex;align-items:center;gap:8px;background:#f8fafc;border:1px solid var(--line);border-radius:999px;padding:4px 12px 4px 4px}
+.user-chip .un{font-size:.8rem;font-weight:700;line-height:1.15}
+.user-chip .ur{display:block;font-size:.7rem;color:var(--muted)}
+.content{padding:clamp(14px,3vw,26px);display:flex;flex-direction:column;gap:clamp(14px,2.5vw,22px);max-width:1200px;width:100%;margin:0 auto}
+.mob-nav{display:none;gap:6px;overflow-x:auto;padding:10px clamp(14px,3vw,26px);background:var(--card);border-bottom:1px solid var(--line)}
+.mob-nav .nav-item{width:auto;white-space:nowrap;border:1px solid var(--line);padding:6px 12px;font-size:.82rem}
+.mob-nav .nav-item.active{border-color:var(--acc)}
+/* ── Панели и карточки ── */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:clamp(14px,2.5vw,20px)}
+.panel h3{font-size:1rem;margin-bottom:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;box-shadow:var(--sh)}
+.stat .n{font-size:clamp(1.3rem,4vw,1.7rem);font-weight:800}
+.stat .t{font-size:.78rem;color:var(--muted)}
+.stat.acc{border-left:4px solid var(--acc)}
+.stat.warn{border-left:4px solid var(--warn)}
+.stat.ok{border-left:4px solid var(--ok)}
+.stat.err{border-left:4px solid var(--err)}
+/* ── Чипы ── */
+.chip{display:inline-block;border-radius:999px;padding:2px 10px;font-size:.74rem;font-weight:700;white-space:nowrap}
+.chip.overdue{background:#fee2e2;color:#b91c1c}
+/* ── Таблицы ── */
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--card);box-shadow:var(--sh)}
+table{border-collapse:collapse;width:100%;font-size:.88rem;min-width:640px}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{background:#f6f9fe;color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+tbody tr.rowlink{cursor:pointer}
+tbody tr.rowlink:hover{background:#f4f8ff}
+td .sub{display:block;font-size:.74rem;color:var(--muted)}
+/* ── Панель инструментов ── */
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.toolbar .field{margin:0;min-width:130px;flex:1}
+.toolbar .field.q{flex:2;min-width:180px}
+.toolbar .btn{padding:9px 14px}
+/* ── Графики ── */
+.chart-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.donut-row{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.donut{width:140px;height:140px;border-radius:50%;position:relative;flex:0 0 140px}
+.donut::after{content:"";position:absolute;inset:24px;background:#fff;border-radius:50%}
+.donut .total{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:1}
+.donut .total b{font-size:1.3rem}
+.donut .total span{font-size:.7rem;color:var(--muted)}
+.legend{display:flex;flex-direction:column;gap:6px;font-size:.82rem;min-width:150px;flex:1}
+.legend > div{display:flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block;flex:0 0 10px}
+.legend .lv{margin-left:auto;font-weight:700}
+.bar-row{display:grid;grid-template-columns:minmax(88px,130px) 1fr 40px;gap:8px;align-items:center;margin-bottom:8px;font-size:.82rem}
+.bar-row:last-child{margin-bottom:0}
+.bar-track{background:#eef2f8;border-radius:6px;height:12px;overflow:hidden}
+.bar-fill{height:100%;border-radius:6px}
+.cols{display:flex;align-items:stretch;gap:clamp(4px,1.5vw,12px);height:170px;margin-top:8px}
+.colgrp{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.colbars{display:flex;gap:3px;align-items:flex-end;flex:1;min-height:0;min-width:0}
+.colbar{flex:1;min-width:0;border-radius:4px 4px 0 0;min-height:3px}
+.col-lbl{font-size:.68rem;color:var(--muted);text-align:center;white-space:nowrap;overflow:hidden}
+.col-h{display:flex;gap:12px;font-size:.72rem;color:var(--muted);margin-top:8px}
+.col-h i{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:4px}
+/* ── Модальные окна ── */
+.modal-back{position:fixed;inset:0;background:rgba(15,23,42,.45);display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;z-index:100;overflow:auto}
+.modal{background:var(--card);border-radius:16px;box-shadow:var(--sh);width:100%;max-width:780px;max-height:calc(100vh - 48px);display:flex;flex-direction:column}
+.modal-head{display:flex;gap:10px;align-items:flex-start;padding:16px 20px;border-bottom:1px solid var(--line)}
+.modal-head h3{font-size:1.02rem;line-height:1.3;flex:1}
+.modal-x{border:0;background:none;font-size:1.2rem;cursor:pointer;color:var(--muted);padding:2px 6px}
+.modal-body{padding:16px 20px;overflow:auto}
+.modal-foot{padding:12px 20px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px 18px;font-size:.86rem;margin-bottom:14px}
+.kv div b{display:block;font-size:.72rem;color:var(--muted);font-weight:600}
+.kv div span{font-weight:600}
+.desc-box{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:.9rem;white-space:pre-wrap;margin-bottom:14px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:6px}
+.inline-sel{margin:0}
+.inline-sel span{display:block;font-size:.7rem;font-weight:600;color:var(--muted);margin-bottom:3px}
+.inline-sel select{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;outline:none}
+.sec-title{font-size:.78rem;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:16px 0 8px;font-weight:700}
+.comment{display:flex;gap:10px;margin-bottom:10px}
+.cbody{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:.88rem;flex:1;white-space:pre-wrap}
+.cbody .who{font-size:.74rem;color:var(--muted);margin-bottom:3px}
+.cbody .who b{color:var(--ink);font-size:.8rem}
+.hist{font-size:.8rem;color:var(--muted);border-left:2px solid var(--line);margin-left:6px;padding-left:14px}
+.hist div{margin-bottom:5px}
+.hist b{color:var(--ink)}
+/* ── Тосты ── */
+.toasts{position:fixed;right:14px;bottom:14px;z-index:200;display:flex;flex-direction:column;gap:8px}
+.toast{background:#111c33;color:#fff;border-radius:10px;padding:10px 16px;font-size:.86rem;box-shadow:var(--sh);max-width:320px;animation:tin .2s}
+.toast.ok{background:#14532d}
+.toast.err{background:#7f1d1d}
+@keyframes tin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.empty{padding:26px;text-align:center;color:var(--muted);font-size:.9rem}
+/* ── Адаптив ── */
+@media (max-width:860px){
+ .sidebar{display:none}
+ .mob-nav{display:flex}
+ .modal-back{padding:10px 6px}
+ .modal{max-height:calc(100vh - 20px)}
+ .donut{flex:0 0 120px;width:120px;height:120px}
+}
+@media (max-width:560px){
+ .user-chip .un{max-width:110px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+</style>
+</head>
+<body>
+
+<!-- ЭКРАН ВХОДА -->
+<div id="view-login" class="login-wrap">
+  <div class="login-box">
+    <div class="login-logo">ТП</div>
+    <h1>Система учёта заявок технической поддержки</h1>
+    <p class="login-sub">МБОДО «Станция юных техников» станицы Ленинградской · рабочий прототип</p>
+    <form id="login-form" autocomplete="off">
+      <label class="field"><span>Логин</span><input id="login-user" required></label>
+      <label class="field"><span>Пароль</span><input id="login-pass" type="password" required></label>
+      <div id="login-err" class="login-err" hidden>Неверный логин или пароль</div>
+      <button class="btn btn-block" type="submit">Войти в систему</button>
+    </form>
+    <div class="demo">
+      <p class="demo-title">Демонстрационные доступы — нажмите, чтобы подставить</p>
+      <div id="demo-accounts" class="demo-grid"></div>
+    </div>
+    <p class="login-foot">Продукт выполнен в рамках производственной практики ПМ.06 «Сопровождение информационных систем» · Шушанян Эльвира Александровна, группа И3А · 2026</p>
+  </div>
+</div>
+
+<!-- ОБОЛОЧКА ПРИЛОЖЕНИЯ -->
+<div id="view-app" hidden>
+  <aside class="sidebar">
+    <div class="side-logo">
+      <div class="logo-badge">ТП</div>
+      <div><b>ТехПоддержка</b><span>учёт заявок · МБОДО СЮТ</span></div>
+    </div>
+    <nav id="side-nav"></nav>
+    <div class="side-user" id="side-user"></div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <h2 id="page-title">Обзор</h2>
+      <div class="tb-right" id="user-chip"></div>
+    </header>
+    <nav id="mob-nav" class="mob-nav"></nav>
+    <main id="content" class="content"></main>
+  </div>
+</div>
+
+<div id="modal-root"></div>
+<div id="toasts" class="toasts"></div>
+
+<script>
+'use strict';
+/* Система учёта заявок технической поддержки — одностраничный продукт (ПМ.06).
+   Данные хранятся в localStorage браузера; роли: администратор, специалист, заявитель. */
+const KEY = 'supportdesk_sut_v1';
+const H = 3600 * 1000;
+const STATUS = {
+  'Новая':       {c:'#2563eb', bg:'#dbeafe'},
+  'В работе':    {c:'#7c3aed', bg:'#ede9fe'},
+  'На проверке': {c:'#d97706', bg:'#fef3c7'},
+  'Закрыта':     {c:'#16a34a', bg:'#dcfce7'},
+  'Отклонена':   {c:'#64748b', bg:'#f1f5f9'}
+};
+const PRI = {
+  'Критический': {c:'#dc2626', bg:'#fee2e2', sla:4},
+  'Высокий':     {c:'#ea580c', bg:'#ffedd5', sla:8},
+  'Средний':     {c:'#2563eb', bg:'#dbeafe', sla:24},
+  'Низкий':      {c:'#64748b', bg:'#f1f5f9', sla:72}
+};
+const CATS = ['Оборудование','Программное обеспечение','Сеть и интернет','Доступ и учётные записи','Оргтехника и печать','Другое'];
+const ROLES = {admin:'Администратор', spec:'Специалист ТП', user:'Заявитель'};
+const OPEN = ['Новая','В работе','На проверке'];
+const ICONS = {
+  dash:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+  tickets:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h10M7 17h6"/></svg>',
+  new:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  users:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16.5 14.8c2.6.5 4.5 2.3 4.5 5.2"/></svg>',
+  reports:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 20h18"/><path d="M6 20v-6M12 20V6M18 20v-9"/></svg>',
+  settings:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.2 2.2M16.9 16.9l2.2 2.2M19.1 4.9l-2.2 2.2M7.1 16.9l-2.2 2.2"/></svg>'
+};
+const NAV = [
+  {id:'dash',    label:'Обзор',          roles:['admin','spec','user']},
+  {id:'tickets', label:'Заявки',         roles:['admin','spec','user']},
+  {id:'new',     label:'Новая заявка',   roles:['user','admin']},
+  {id:'users',   label:'Пользователи',   roles:['admin']},
+  {id:'reports', label:'Отчёты',         roles:['admin','spec']},
+  {id:'settings',label:'Настройки',      roles:['admin']}
+];
+let DB = null;
+const S = {view:'dash', filters:{q:'',status:'',pri:'',cat:'',assignee:'',sort:'upd'}, editId:null, ticketModalId:null};
+
+/* ── Служебные функции ── */
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const two = n => String(n).padStart(2, '0');
+function fmtDT(ts){ const d = new Date(ts); return two(d.getDate())+'.'+two(d.getMonth()+1)+'.'+d.getFullYear()+' '+two(d.getHours())+':'+two(d.getMinutes()); }
+function fmtD(ts){ const d = new Date(ts); return two(d.getDate())+'.'+two(d.getMonth()+1)+'.'+d.getFullYear(); }
+function fmtDur(ms){ const h = ms/H; if (h < 1) return Math.max(1, Math.round(ms/60000))+' мин'; if (h < 48) return (Math.round(h*10)/10)+' ч'; return Math.round(h/24)+' дн'; }
+function initials(name){ return String(name).split(/\s+/).slice(0,2).map(w => w[0]||'').join('').toUpperCase(); }
+function userById(id){ return DB.users.find(u => u.id === id); }
+function userName(id){ const u = userById(id); return u ? u.name : '— (удалён)'; }
+function me(){ return DB.session ? userById(DB.session.userId) : null; }
+function isOverdue(t){ return OPEN.indexOf(t.status) >= 0 && Date.now() > t.dueAt; }
+function chip(label, pal){ return '<span class="chip" style="background:'+pal.bg+';color:'+pal.c+'">'+esc(label)+'</span>'; }
+
+/* ── Хранилище ── */
+function save(){ localStorage.setItem(KEY, JSON.stringify(DB)); }
+function load(){
+  try { DB = JSON.parse(localStorage.getItem(KEY)); } catch(e) { DB = null; }
+  if (!DB || !Array.isArray(DB.users) || !Array.isArray(DB.tickets) || DB.v !== 1) { DB = seed(); save(); }
+}
+
+/* ── Демо-данные ── */
+function seed(){
+  const now = Date.now();
+  let seq = 1000;
+  const users = [
+    {id:'u1', login:'admin',  pass:'admin123', role:'admin', name:'Смирнова Анна Викторовна',   post:'Руководитель ИТ-службы',              phone:'+7 (86145) 3-82-70'},
+    {id:'u2', login:'spec1',  pass:'spec123',  role:'spec',  name:'Ковалёв Дмитрий Сергеевич',  post:'Специалист технической поддержки',    phone:'+7 (86145) 3-82-71'},
+    {id:'u3', login:'spec2',  pass:'spec123',  role:'spec',  name:'Орлова Мария Андреевна',     post:'Специалист технической поддержки',    phone:'+7 (86145) 3-82-71'},
+    {id:'u4', login:'user1',  pass:'user123',  role:'user',  name:'Иванов Пётр Сергеевич',      post:'Педагог дополнительного образования', phone:'внутренний 12'},
+    {id:'u5', login:'user2',  pass:'user123',  role:'user',  name:'Петрова Ольга Николаевна',   post:'Методист',                            phone:'внутренний 15'}
+  ];
+  const uname = id => (users.find(u => u.id === id) || {}).name || '?';
+  function T(o){
+    const createdAt = now - o.hC*H;
+    const closedAt = o.hCl ? now - o.hCl*H : null;
+    const updatedAt = o.hU ? now - o.hU*H : createdAt;
+    const t = {id:'ТП-'+(++seq), title:o.ti, desc:o.de, cat:o.cat, pri:o.pri, status:o.st,
+               authorId:o.au, assigneeId:o.as||'', createdAt, updatedAt,
+               dueAt: createdAt + PRI[o.pri].sla*H, closedAt, comments:[], history:[]};
+    const end = closedAt || updatedAt;
+    const span = Math.max(end - createdAt, H);
+    t.history.push({at:createdAt, txt:'Заявка создана ('+uname(o.au)+')'});
+    let k = o.as ? 0.3 : 0.55;
+    if (o.as){ t.history.push({at:createdAt + span*k, txt:'Назначен исполнитель: '+uname(o.as)}); k += 0.25; }
+    if (o.st !== 'Новая'){
+      t.history.push({at:createdAt + span*k, txt:'Статус: Новая → В работе'}); k += 0.15;
+      if (o.st === 'На проверке') t.history.push({at:createdAt + span*k, txt:'Статус: В работе → На проверке'});
+      if (o.st === 'Закрыта'){ t.history.push({at:end, txt:'Статус: На проверке → Закрыта'}); t.history.push({at:end, txt:'Заявка закрыта'}); }
+      if (o.st === 'Отклонена'){ t.history.push({at:end, txt:'Статус: Новая → Отклонена'}); }
+    }
+    (o.cm || []).forEach((c, i) => t.comments.push({at:createdAt + span*(0.45 + 0.18*i), whoId:c[0], txt:c[1]}));
+    return t;
+  }
+  const tickets = [
+    T({ti:'Не печатает принтер в лаборатории робототехники (каб. 3)',
+       de:'HP LaserJet виден в сети, задания остаются в очереди и не печатаются. Перезапуск очереди печати не помогает.',
+       cat:'Оборудование', pri:'Высокий', st:'В работе', au:'u4', as:'u2', hC:30, hU:2,
+       cm:[['u4','Перезапускали очередь и компьютер — не помогает. Материалы нужны к занятию завтра.'],
+           ['u2','Подозреваю драйвер после обновления Windows, проверю со свежим пакетом драйверов.']]}),
+    T({ti:'Не запускается 1С:Предприятие на компьютере бухгалтерии',
+       de:'При запуске появляется ошибка «Не обнаружен ключ защиты данных». Работа с документами приостановлена.',
+       cat:'Программное обеспечение', pri:'Критический', st:'Новая', au:'u5', hC:6, hU:6,
+       cm:[['u5','Ошибка повторяется на двух компьютерах бухгалтерии.']]}),
+    T({ti:'Нет доступа к интернету в фотостудии',
+       de:'Проводное подключение не работает, Wi-Fi ловится со слабым сигналом. Загрузка медиаматериалов невозможна.',
+       cat:'Сеть и интернет', pri:'Высокий', st:'На проверке', au:'u4', as:'u3', hC:4, hU:1}),
+    T({ti:'Установить обновление антивируса на ПК актового зала',
+       de:'Требуется обновить антивирусные базы и проверить список автозагрузки на управляющем компьютере панели.',
+       cat:'Программное обеспечение', pri:'Средний', st:'В работе', au:'u5', as:'u3', hC:20, hU:3}),
+    T({ti:'Не работает интерактивная доска в каб. 5',
+       de:'Доска не реагирует на касания, изображение при этом есть. После перезагрузки помощник подключения заработал.',
+       cat:'Оборудование', pri:'Средний', st:'Закрыта', au:'u4', as:'u2', hC:120, hU:100, hCl:100}),
+    T({ti:'Создать учётную запись для нового педагога',
+       de:'Принят педагог по авиамоделированию: нужна учётная запись, почта и доступ к сетевой папке объединения.',
+       cat:'Доступ и учётные записи', pri:'Низкий', st:'Новая', au:'u5', hC:6, hU:6}),
+    T({ti:'Проектор в актовом зале показывает полосы',
+       de:'Вертикальные полосы на изображении при подключении по HDMI. Кабель уже меняли — полосы остаются.',
+       cat:'Оборудование', pri:'Высокий', st:'В работе', au:'u5', as:'u2', hC:20, hU:1,
+       cm:[['u2','Подозрение на плату проектора; проверю с запасным кабелем и другим источником сигнала.']]}),
+    T({ti:'Сбой Wi-Fi в лаборатории трёхмерного моделирования',
+       de:'Точка доступа периодически отключалась; восстановлена после замены блока питания.',
+       cat:'Сеть и интернет', pri:'Высокий', st:'Закрыта', au:'u4', as:'u3', hC:90, hU:84, hCl:84}),
+    T({ti:'Не открываются файлы презентаций .pptx',
+       de:'После обновления офисного пакета презентации открываются в режиме только для чтения.',
+       cat:'Программное обеспечение', pri:'Средний', st:'На проверке', au:'u5', as:'u2', hC:10, hU:2}),
+    T({ti:'Заменить картридж в МФУ приёмной',
+       de:'Закончился тонер, печать бланков невозможна. Нужен совместимый картридж 85A.',
+       cat:'Оргтехника и печать', pri:'Низкий', st:'Закрыта', au:'u4', as:'u3', hC:150, hU:140, hCl:140}),
+    T({ti:'Настроить резервное копирование данных кружка 3D-моделирования',
+       de:'Настроить еженедельную копию папки «Проекты обучающихся» на внешний носитель с проверкой восстановления.',
+       cat:'Другое', pri:'Средний', st:'В работе', au:'u5', as:'u3', hC:10, hU:1}),
+    T({ti:'Не входит в электронный журнал',
+       de:'Ошибка авторизации при входе в электронный журнал.',
+       cat:'Доступ и учётные записи', pri:'Высокий', st:'Отклонена', au:'u4', hC:200, hU:190,
+       cm:[['u1','Пароль восстановлен администратором лично, заявка не требуется.']]}),
+    T({ti:'Мерцает монитор в кабинете информационных технологий',
+       de:'Монитор периодически мерцает под нагрузкой; кабель перетыкали — не помогло.',
+       cat:'Оборудование', pri:'Средний', st:'Новая', au:'u5', hC:4, hU:4}),
+    T({ti:'Обновить драйвер графического планшета фотостудии',
+       de:'Планшет после обновления операционной системы работает с задержкой пера.',
+       cat:'Программное обеспечение', pri:'Средний', st:'Закрыта', au:'u4', as:'u2', hC:160, hU:130, hCl:130}),
+    T({ti:'Нет доступа к сетевой папке «Проекты обучающихся»',
+       de:'При входе под своей учётной записью папка недоступна, ошибка прав доступа.',
+       cat:'Доступ и учётные записи', pri:'Высокий', st:'В работе', au:'u5', as:'u3', hC:26, hU:2}),
+    T({ti:'Шумит системный блок в каб. 2',
+       de:'Сильный шум вентилятора при включении, раньше работал тихо.',
+       cat:'Оборудование', pri:'Низкий', st:'Новая', au:'u4', hC:1, hU:1})
+  ];
+  return {v:1, created:new Date().toISOString(), seq, users, tickets, session:null};
+}
+
+/* ── Аутентификация ── */
+function loginSubmit(e){
+  e.preventDefault();
+  const l = $('login-user').value.trim().toLowerCase();
+  const p = $('login-pass').value;
+  const u = DB.users.find(x => x.login.toLowerCase() === l && x.pass === p);
+  if (!u){ $('login-err').hidden = false; return; }
+  $('login-err').hidden = true;
+  DB.session = {userId:u.id, at:Date.now()};
+  save();
+  enterApp();
+  toast('Добро пожаловать, '+u.name.split(' ')[0]+'!', 'ok');
+}
+function logout(){
+  DB.session = null; save();
+  $('view-app').hidden = true; $('view-login').hidden = false;
+  $('login-pass').value = '';
+}
+function enterApp(){
+  const u = me();
+  if (!u){ logout(); return; }
+  $('view-login').hidden = true; $('view-app').hidden = false;
+  renderChrome(); go('dash');
+}
+function fillLogin(l, p){
+  $('login-user').value = l; $('login-pass').value = p; $('login-err').hidden = true;
+}
+function renderDemoAccounts(){
+  const rows = DB.users.map(u =>
+    '<button type="button" class="demo-btn" onclick="fillLogin(\''+u.login+'\',\''+u.pass+'\')"><b>'+esc(u.login)+'</b><span>'+esc(ROLES[u.role])+' · '+esc(u.pass)+'</span></button>').join('');
+  $('demo-accounts').innerHTML = rows;
+}
+
+/* ── Навигация и каркас ── */
+function navItems(){
+  const m = me();
+  return NAV.filter(n => n.roles.indexOf(m.role) >= 0).map(n => ({
+    id:n.id,
+    label:(n.id === 'tickets' && m.role === 'user') ? 'Мои заявки' : n.label,
+    badge:(n.id === 'tickets' && (m.role === 'admin' || m.role === 'user'))
+      ? DB.tickets.filter(t => t.status === 'Новая' && (m.role !== 'user' || t.authorId === m.id)).length : 0
+  }));
+}
+function renderNav(){
+  const items = navItems();
+  const html = items.map(n =>
+    '<button class="nav-item'+(S.view === n.id ? ' active' : '')+'" data-nav="'+n.id+'">'+ICONS[n.id]+
+    '<span>'+esc(n.label)+'</span>'+(n.badge ? '<span class="nav-badge">'+n.badge+'</span>' : '')+'</button>').join('');
+  $('side-nav').innerHTML = html;
+  $('mob-nav').innerHTML = html;
+}
+function renderTitle(){
+  const m = me();
+  const n = NAV.find(x => x.id === S.view);
+  $('page-title').textContent = n ? (n.id === 'tickets' && m.role === 'user' ? 'Мои заявки' : n.label) : 'Обзор';
+}
+function renderUser(){
+  const u = me();
+  const chipHtml = '<div class="user-chip"><div class="avatar">'+esc(initials(u.name))+'</div>'+
+    '<div><span class="un">'+esc(u.name)+'</span><span class="ur">'+esc(ROLES[u.role])+'</span></div></div>';
+  $('user-chip').innerHTML = chipHtml;
+  $('side-user').innerHTML = '<div class="avatar">'+esc(initials(u.name))+'</div>'+
+    '<div><b>'+esc(u.name)+'</b><span>'+esc(u.post||ROLES[u.role])+'</span></div>'+
+    '<button class="btn-logout" onclick="logout()">Выйти</button>';
+}
+function renderChrome(){ renderNav(); renderTitle(); renderUser(); }
+function go(v){
+  const m = me();
+  if (!NAV.find(n => n.id === v && n.roles.indexOf(m.role) >= 0)) v = 'dash';
+  S.view = v;
+  renderChrome(); renderContent();
+  window.scrollTo(0, 0);
+}
+function renderContent(){
+  closeModal();
+  const map = {dash:renderDash, tickets:renderTickets, new:renderNew, users:renderUsers, reports:renderReports, settings:renderSettings};
+  (map[S.view] || renderDash)();
+}
+
+/* ── Тосты и подтверждение ── */
+function toast(msg, type){
+  const d = document.createElement('div');
+  d.className = 'toast' + (type ? ' ' + type : '');
+  d.textContent = msg;
+  $('toasts').appendChild(d);
+  setTimeout(() => d.remove(), 3400);
+}
+function openModal(html){ $('modal-root').innerHTML = '<div class="modal-back" onclick="backClick(event)"><div class="modal">'+html+'</div></div>'; }
+function backClick(e){ if (e.target.classList.contains('modal-back')) closeModal(); }
+function closeModal(){ $('modal-root').innerHTML = ''; }
+function confirmDlg(title, text, yesLabel, cb){
+  window._confirmCb = cb;
+  openModal('<div class="modal-head"><h3>'+esc(title)+'</h3><button class="modal-x" onclick="closeModal()">✕</button></div>'+
+    '<div class="modal-body"><p style="margin:0;font-size:.92rem">'+esc(text)+'</p></div>'+
+    '<div class="modal-foot"><button class="btn alt" onclick="closeModal()">Отмена</button>'+
+    '<button class="btn" onclick="confirmYes()">'+esc(yesLabel)+'</button></div>');
+}
+function confirmYes(){ const cb = window._confirmCb; window._confirmCb = null; closeModal(); if (cb) cb(); }
+
+/* ── Графики (CSS/SVG-free) ── */
+function donutBg(items){
+  const total = items.reduce((s, i) => s + i.val, 0);
+  if (!total) return 'conic-gradient(#e2e8f0 0% 100%)';
+  let acc = 0;
+  const parts = [];
+  for (const it of items){
+    const pct = it.val/total*100;
+    parts.push(it.color+' '+acc.toFixed(2)+'% '+(acc+pct).toFixed(2)+'%');
+    acc += pct;
+  }
+  return 'conic-gradient('+parts.join(',')+')';
+}
+function donutHtml(items, caption){
+  const total = items.reduce((s, i) => s + i.val, 0);
+  return '<div class="donut-row"><div class="donut" style="background:'+donutBg(items)+'">'+
+    '<div class="total"><b>'+total+'</b><span>'+esc(caption)+'</span></div></div><div class="legend">'+
+    items.map(i => '<div><i style="background:'+i.color+'"></i>'+esc(i.label)+'<span class="lv">'+i.val+'</span></div>').join('')+
+    '</div></div>';
+}
+function barsHtml(items){
+  const max = Math.max.apply(null, items.map(i => i.val).concat([1]));
+  return items.map(i =>
+    '<div class="bar-row"><span>'+esc(i.label)+'</span><div class="bar-track"><div class="bar-fill" style="width:'+
+    (i.val/max*100).toFixed(1)+'%;background:'+i.color+'"></div></div><b style="text-align:right">'+i.val+'</b></div>').join('');
+}
+function cols7Html(created, closed, labels){
+  const all = created.concat(closed);
+  const max = Math.max.apply(null, all.concat([1]));
+  let html = '<div class="cols">';
+  for (let i = 0; i < labels.length; i++){
+    html += '<div class="colgrp"><div class="colbars">'+
+      '<div class="colbar" style="height:'+Math.round(created[i]/max*100)+'%;background:#2563eb" title="Создано: '+created[i]+'"></div>'+
+      '<div class="colbar" style="height:'+Math.round(closed[i]/max*100)+'%;background:#16a34a" title="Закрыто: '+closed[i]+'"></div>'+
+      '</div><div class="col-lbl">'+labels[i]+'</div></div>';
+  }
+  html += '</div><div class="col-h"><span><i style="background:#2563eb"></i>создано</span><span><i style="background:#16a34a"></i>закрыто</span></div>';
+  return html;
+}
+function last7(){
+  const now = new Date(); now.setHours(23,59,59,999);
+  const labels = [], created = [], closed = [];
+  const base = DB.tickets;
+  for (let i = 6; i >= 0; i--){
+    const end = now.getTime() - i*24*H, start = end - 24*H;
+    const same = ts => ts > start && ts <= end;
+    labels.push(fmtD(start + H).slice(0, 5));
+    created.push(base.filter(t => same(t.createdAt)).length);
+    closed.push(base.filter(t => t.closedAt && same(t.closedAt)).length);
+  }
+  return {labels, created, closed};
+}
+
+/* ── Обзор (дашборд) ── */
+function scopedTickets(){
+  const m = me();
+  return m.role === 'user' ? DB.tickets.filter(t => t.authorId === m.id) : DB.tickets.slice();
+}
+function renderDash(){
+  const m = me();
+  const list = scopedTickets();
+  const open = list.filter(t => OPEN.indexOf(t.status) >= 0);
+  const overdue = open.filter(isOverdue);
+  const c7 = last7();
+  const closedWeek = m.role === 'user'
+    ? list.filter(t => t.closedAt && t.closedAt > Date.now() - 7*24*H).length
+    : DB.tickets.filter(t => t.closedAt && t.closedAt > Date.now() - 7*24*H).length;
+  const stats = m.role === 'user'
+    ? [['Всего заявок', list.length, 'acc'], ['Активные', open.length, 'warn'], ['Просроченные', overdue.length, overdue.length ? 'err' : 'ok'], ['Закрытые', list.filter(t => t.status === 'Закрыта').length, 'ok'], ['Закрыто за 7 дней', closedWeek, 'acc']]
+    : [['Открыто заявок', open.length, 'acc'], ['Новые', list.filter(t => t.status === 'Новая').length, 'warn'], ['В работе', list.filter(t => t.status === 'В работе').length, 'acc'], ['Просроченные', overdue.length, overdue.length ? 'err' : 'ok'], ['Закрыто за 7 дней', closedWeek, 'ok']];
+  let html = '<div class="stats">' + stats.map(s =>
+    '<div class="stat '+(s[2]||'')+'"><div class="n">'+s[1]+'</div><div class="t">'+esc(s[0])+'</div></div>').join('') + '</div>';
+  if (m.role === 'user'){
+    html += '<div class="panel"><h3>Быстрое действие</h3><p style="margin:0 0 12px;color:var(--muted);font-size:.9rem">Обнаружили проблему с техникой или программами? Опишите её — специалисты технической поддержки возьмут заявку в работу.</p>'+
+      '<button class="btn" onclick="go(\'new\')">Создать заявку</button></div>';
+  }
+  const priItems = Object.keys(PRI).map(p => ({label:p, val:open.filter(t => t.pri === p).length, color:PRI[p].c}));
+  const stItems = Object.keys(STATUS).map(s => ({label:s, val:list.filter(t => t.status === s).length, color:STATUS[s].c}));
+  html += '<div class="chart-grid">'+
+    '<div class="panel"><h3>Открытые по приоритетам</h3>'+donutHtml(priItems, 'заявок')+'</div>'+
+    '<div class="panel"><h3>Заявки по статусам</h3>'+barsHtml(stItems)+'</div>'+
+    '<div class="panel"><h3>Динамика за 7 дней</h3>'+cols7Html(c7.created, c7.closed, c7.labels)+'</div></div>';
+  const recent = list.slice().sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 6);
+  html += '<div class="panel"><h3>Последние обновления</h3><div class="table-wrap"><table style="min-width:520px">'+
+    '<thead><tr><th>№</th><th>Тема</th><th>Статус</th><th>Обновлена</th></tr></thead><tbody>'+
+    (recent.length ? recent.map(t =>
+      '<tr class="rowlink" onclick="openTicket(\''+t.id+'\')"><td style="white-space:nowrap"><b>'+esc(t.id)+'</b></td>'+
+      '<td>'+esc(t.title)+'</td><td>'+chip(t.status, STATUS[t.status])+(isOverdue(t) ? ' <span class="chip overdue">просрочена</span>' : '')+'</td>'+
+      '<td style="white-space:nowrap;color:var(--muted)">'+fmtDT(t.updatedAt)+'</td></tr>').join('') :
+      '<tr><td colspan="4" class="empty">Заявок пока нет — создайте первую заявку</td></tr>')+
+    '</tbody></table></div></div>';
+  $('content').innerHTML = html;
+}
+
+/* ── Список заявок ── */
+function visibleTickets(){
+  const m = me();
+  let list = DB.tickets.slice();
+  if (m.role === 'user') list = list.filter(t => t.authorId === m.id);
+  const f = S.filters;
+  if (f.q){
+    const q = f.q.toLowerCase();
+    list = list.filter(t => (t.id+' '+t.title+' '+t.desc+' '+userName(t.authorId)).toLowerCase().indexOf(q) >= 0);
+  }
+  if (f.status) list = list.filter(t => t.status === f.status);
+  if (f.pri) list = list.filter(t => t.pri === f.pri);
+  if (f.cat) list = list.filter(t => t.cat === f.cat);
+  if (f.assignee) list = list.filter(t => f.assignee === 'none' ? !t.assigneeId : t.assigneeId === f.assignee);
+  const sorters = {
+    upd:(a,b) => b.updatedAt - a.updatedAt,
+    cr:(a,b) => b.createdAt - a.createdAt,
+    pri:(a,b) => Object.keys(PRI).indexOf(a.pri) - Object.keys(PRI).indexOf(b.pri),
+    due:(a,b) => a.dueAt - b.dueAt
+  };
+  return list.sort(sorters[f.sort] || sorters.upd);
+}
+function setFilter(k, v){ S.filters[k] = v; renderTickets(); }
+function resetFilters(){ S.filters = {q:'',status:'',pri:'',cat:'',assignee:'',sort:'upd'}; renderTickets(); }
+
+function ticketsTable(list){
+  if (!list.length) return '<div class="empty">По заданным условиям заявок нет</div>';
+  return '<div class="table-wrap"><table><thead><tr><th>№</th><th>Тема</th><th>Заявитель</th><th>Исполнитель</th>'+
+    '<th>Приоритет</th><th>Статус</th><th>Срок (SLA)</th><th>Обновлена</th></tr></thead><tbody>'+
+    list.map(t =>
+      '<tr class="rowlink" onclick="openTicket(\''+t.id+'\')">'+
+      '<td style="white-space:nowrap"><b>'+esc(t.id)+'</b><span class="sub">'+esc(t.cat)+'</span></td>'+
+      '<td style="min-width:200px">'+esc(t.title)+'</td>'+
+      '<td style="white-space:nowrap">'+esc(userName(t.authorId))+'</td>'+
+      '<td style="white-space:nowrap">'+(t.assigneeId ? esc(userName(t.assigneeId)) : '<span style="color:var(--muted)">не назначен</span>')+'</td>'+
+      '<td>'+chip(t.pri, PRI[t.pri])+'</td>'+
+      '<td>'+chip(t.status, STATUS[t.status])+(isOverdue(t) ? '<span class="sub" style="color:#b91c1c;font-weight:700">просрочена</span>' : '')+'</td>'+
+      '<td style="white-space:nowrap">'+fmtD(t.dueAt)+'</td>'+
+      '<td style="white-space:nowrap;color:var(--muted)">'+fmtDT(t.updatedAt)+'</td></tr>').join('')+
+    '</tbody></table></div>';
+}
+function renderTickets(){
+  const m = me();
+  const f = S.filters;
+  const specs = DB.users.filter(u => u.role !== 'user');
+  let html = '<div class="toolbar">'+
+    '<label class="field q"><span>Поиск (№, тема, описание, заявитель)</span>'+
+    '<input value="'+esc(f.q)+'" oninput="S.filters.q=this.value;renderTicketResult()" placeholder="Например: принтер или ТП-1001"></label>'+
+    '<label class="field"><span>Статус</span><select onchange="setFilter(\'status\',this.value)">'+
+    ['','Новая','В работе','На проверке','Закрыта','Отклонена'].map(s => '<option value="'+s+'"'+(f.status === s ? ' selected' : '')+'>'+(s || 'все статусы')+'</option>').join('')+'</select></label>'+
+    '<label class="field"><span>Приоритет</span><select onchange="setFilter(\'pri\',this.value)">'+
+    [''].concat(Object.keys(PRI)).map(s => '<option value="'+s+'"'+(f.pri === s ? ' selected' : '')+'>'+(s || 'все')+'</option>').join('')+'</select></label>'+
+    '<label class="field"><span>Категория</span><select onchange="setFilter(\'cat\',this.value)">'+
+    [''].concat(CATS).map(s => '<option value="'+s+'"'+(f.cat === s ? ' selected' : '')+'>'+(s || 'все')+'</option>').join('')+'</select></label>'+
+    (m.role !== 'user'
+      ? '<label class="field"><span>Исполнитель</span><select onchange="setFilter(\'assignee\',this.value)">'+
+        [['','все'],['none','не назначен']].concat(specs.map(u => [u.id, u.name])).map(p =>
+          '<option value="'+p[0]+'"'+(f.assignee === p[0] ? ' selected' : '')+'>'+esc(p[1])+'</option>').join('')+'</select></label>'
+      : '')+
+    '<label class="field"><span>Сортировка</span><select onchange="setFilter(\'sort\',this.value)">'+
+    [['upd','по обновлению'],['cr','по дате создания'],['pri','по приоритету'],['due','по сроку SLA']].map(p =>
+      '<option value="'+p[0]+'"'+(f.sort === p[0] ? ' selected' : '')+'>'+p[1]+'</option>').join('')+'</select></label>'+
+    '<button class="btn alt" onclick="resetFilters()">Сбросить</button>'+
+    (m.role === 'user' || m.role === 'admin' ? '<button class="btn" onclick="go(\'new\')">+ Новая заявка</button>' : '')+
+    '</div><div id="tickets-result"></div>';
+  $('content').innerHTML = html;
+  renderTicketResult();
+}
+function renderTicketResult(){
+  const list = visibleTickets();
+  $('tickets-result').innerHTML = '<p style="margin:0 0 10px;color:var(--muted);font-size:.82rem">Найдено заявок: <b>'+list.length+'</b></p>' + ticketsTable(list);
+}
+
+/* ── Новая заявка ── */
+function renderNew(){
+  const m = me();
+  const authors = m.role === 'admin'
+    ? '<label class="field"><span>Заявитель (от имени сотрудника)</span><select id="nt-author">'+
+      DB.users.filter(u => u.role === 'user').map(u => '<option value="'+u.id+'">'+esc(u.name)+' — '+esc(u.post||'')+'</option>').join('')+'</select></label>'
+    : '';
+  $('content').innerHTML = '<div class="panel" style="max-width:720px"><h3>Новая заявка в техническую поддержку</h3>'+
+    '<p style="margin:0 0 14px;color:var(--muted);font-size:.9rem">Опишите проблему подробно: это ускорит её решение. Срок реакции (SLA) рассчитается автоматически по приоритету: критический — 4 часа, высокий — 8, средний — 24, низкий — 72.</p>'+
+    '<form onsubmit="createTicket(event)">'+
+    '<label class="field"><span>Тема заявки *</span><input id="nt-title" placeholder="Кратко: что и где не работает" required maxlength="120"></label>'+
+    '<label class="field"><span>Подробное описание *</span><textarea id="nt-desc" placeholder="Что происходит, когда началось, что уже пробовали" required></textarea></label>'+
+    '<label class="field"><span>Категория *</span><select id="nt-cat">'+CATS.map(c => '<option>'+c+'</option>').join('')+'</select></label>'+
+    '<label class="field"><span>Приоритет *</span><select id="nt-pri">'+Object.keys(PRI).map(p => '<option'+(p === 'Средний' ? ' selected' : '')+'>'+p+'</option>').join('')+'</select></label>'+
+    authors+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="submit">Отправить заявку</button>'+
+    '<button class="btn alt" type="button" onclick="go(\'tickets\')">К списку заявок</button></div></form></div>';
+}
+function createTicket(e){
+  e.preventDefault();
+  const m = me();
+  const title = $('nt-title').value.trim();
+  const desc = $('nt-desc').value.trim();
+  if (!title || !desc){ toast('Заполните тему и описание', 'err'); return; }
+  const now = Date.now();
+  const pri = $('nt-pri').value;
+  const t = {id:'ТП-'+(++DB.seq), title, desc, cat:$('nt-cat').value, pri, status:'Новая',
+    authorId:(m.role === 'admin' ? $('nt-author').value : m.id), assigneeId:'',
+    createdAt:now, updatedAt:now, dueAt:now + PRI[pri].sla*H, closedAt:null, comments:[], history:[]};
+  t.history.push({at:now, txt:'Заявка создана ('+m.name+')'});
+  DB.tickets.push(t); save();
+  toast('Заявка '+t.id+' зарегистрирована', 'ok');
+  openTicket(t.id);
+}
+
+/* ── Карточка заявки ── */
+function curT(){ return DB.tickets.find(t => t.id === S.ticketModalId); }
+function openTicket(id){ S.ticketModalId = id; S.editId = null; renderTicketModal(); }
+function canEditT(t){ const m = me(); return m.role === 'admin' || (t.authorId === m.id && t.status === 'Новая'); }
+function canCommentT(t){ const m = me(); return m.role === 'admin' || t.authorId === m.id || t.assigneeId === m.id; }
+function staffOptions(sel){
+  return DB.users.filter(u => u.role !== 'user').map(u =>
+    '<option value="'+u.id+'"'+(sel === u.id ? ' selected' : '')+'>'+esc(u.name)+'</option>').join('');
+}
+function renderTicketModal(){
+  const t = curT();
+  if (!t){ closeModal(); return; }
+  const m = me();
+  const editing = S.editId === t.id;
+  const head = '<div class="modal-head"><h3>'+esc(t.id)+' · '+esc(t.title)+
+    (editing ? ' — редактирование' : '')+'</h3>'+
+    (editing ? '' : chip(t.status, STATUS[t.status]) + chip(t.pri, PRI[t.pri]) + (isOverdue(t) ? '<span class="chip overdue">просрочена</span>' : ''))+
+    '<button class="modal-x" onclick="closeModal()">✕</button></div>';
+  const kv = '<div class="kv">'+
+    '<div><b>Заявитель</b><span>'+esc(userName(t.authorId))+'</span></div>'+
+    '<div><b>Исполнитель</b><span>'+(t.assigneeId ? esc(userName(t.assigneeId)) : 'не назначен')+'</span></div>'+
+    '<div><b>Категория</b><span>'+esc(t.cat)+'</span></div>'+
+    '<div><b>Создана</b><span>'+fmtDT(t.createdAt)+'</span></div>'+
+    '<div><b>Срок реакции (SLA '+PRI[t.pri].sla+' ч)</b><span>'+fmtDT(t.dueAt)+(isOverdue(t) ? ' <span style="color:#b91c1c">— просрочен</span>' : '')+'</span></div>'+
+    '<div><b>Обновлена</b><span>'+fmtDT(t.updatedAt)+'</span></div>'+
+    (t.closedAt ? '<div><b>Закрыта</b><span>'+fmtDT(t.closedAt)+' · обработка '+fmtDur(t.closedAt - t.createdAt)+'</span></div>' : '')+
+    '</div>';
+
+  let body = '';
+  if (editing){
+    body = '<div class="panel" style="box-shadow:none;padding:0;border:0;background:none">'+
+      '<label class="field"><span>Тема</span><input id="et-title" value="'+esc(t.title)+'" maxlength="120"></label>'+
+      '<label class="field"><span>Категория</span><select id="et-cat">'+CATS.map(c => '<option'+(c === t.cat ? ' selected' : '')+'>'+c+'</option>').join('')+'</select></label>'+
+      '<label class="field"><span>Приоритет</span><select id="et-pri">'+Object.keys(PRI).map(p =>
+        '<option'+(p === t.pri ? ' selected' : '')+'>'+p+'</option>').join('')+'</select></label>'+
+      '<label class="field"><span>Описание</span><textarea id="et-desc">'+esc(t.desc)+'</textarea></label>'+
+      '<div class="actions"><button class="btn sm" onclick="saveTicketEdit()">Сохранить изменения</button>'+
+      '<button class="btn alt sm" onclick="cancelTicketEdit()">Отмена</button></div></div>';
+  } else {
+    let actions = '';
+    if (m.role === 'admin'){
+      actions += '<label class="inline-sel"><span>Статус</span><select onchange="ticketSetStatus(this.value)">'+
+        Object.keys(STATUS).map(s => '<option'+(s === t.status ? ' selected' : '')+'>'+s+'</option>').join('')+'</select></label>'+
+        '<label class="inline-sel"><span>Исполнитель</span><select onchange="ticketSetAssignee(this.value)">'+
+        '<option value=""'+(!t.assigneeId ? ' selected' : '')+'>не назначен</option>'+staffOptions(t.assigneeId)+'</select></label>'+
+        '<button class="btn alt" onclick="startTicketEdit()">Изменить данные</button>';
+    } else if (m.role === 'spec'){
+      if (!t.assigneeId && t.status === 'Новая') actions += '<button class="btn" onclick="ticketTake()">Взять в работу</button>';
+      if (t.assigneeId === m.id){
+        if (t.status === 'В работе') actions += '<button class="btn" onclick="ticketSendCheck()">Отправить на проверку</button>';
+        if (t.status === 'На проверке') actions += '<button class="btn alt" onclick="ticketBackWork()">Вернуть в работу</button>';
+      }
+    } else {
+      if (t.status === 'На проверке') actions += '<button class="btn" onclick="ticketApprove()">Подтверждаю — проблема решена</button>';
+      if (t.status === 'Новая') actions += '<button class="btn danger" onclick="ticketCancel()">Отменить заявку</button>';
+    }
+    if (m.role === 'admin') actions += '<button class="btn danger" onclick="ticketDelete()">Удалить</button>';
+    body = kv +
+      (actions ? '<div class="actions">'+actions+'</div>' : '') +
+      '<div class="sec-title">Описание проблемы</div><div class="desc-box">'+esc(t.desc)+'</div>';
+  }
+
+  const comments = t.comments.slice().sort((a, b) => a.at - b.at).map(c =>
+    '<div class="comment"><div class="avatar">'+esc(initials(userName(c.whoId)))+'</div>'+
+    '<div class="cbody"><div class="who"><b>'+esc(userName(c.whoId))+'</b> · '+fmtDT(c.at)+'</div>'+esc(c.txt)+'</div></div>').join('');
+  const cForm = canCommentT(t) && !editing
+    ? '<textarea id="comment-text" class="c-input" placeholder="Добавить комментарий к заявке…"></textarea>'+
+      '<div style="margin-top:8px"><button class="btn sm" onclick="addComment()">Отправить комментарий</button></div>'
+    : '<p style="margin:0;color:var(--muted);font-size:.84rem">Комментарии доступны заявителю, исполнителю и администратору.</p>';
+  const hist = t.history.slice().sort((a, b) => b.at - a.at).map(h =>
+    '<div>'+fmtDT(h.at)+' — <b>'+esc(h.txt)+'</b></div>').join('');
+
+  openModal(head + '<div class="modal-body">' + body +
+    '<div class="sec-title">Обсуждение ('+t.comments.length+')</div>' + (comments || '<p style="margin:0;color:var(--muted);font-size:.84rem">Комментариев пока нет.</p>') +
+    '<div style="margin-top:10px">'+cForm+'</div>' +
+    '<div class="sec-title">Журнал событий</div><div class="hist">'+hist+'</div>' +
+    '</div><div class="modal-foot"><button class="btn alt" onclick="closeModal()">Закрыть окно</button></div>');
+}
+function ticketActionDone(t){
+  save(); renderContent(); renderChrome(); renderTicketModal();
+}
+function ticketSetStatus(st){
+  const t = curT(), m = me();
+  if (!t) return;
+  const ok = m.role === 'admin'
+    ? true
+    : m.role === 'spec'
+      ? (t.assigneeId === m.id && ((t.status === 'В работе' && st === 'На проверке') || (t.status === 'На проверке' && st === 'В работе')))
+      : (t.authorId === m.id && ((t.status === 'На проверке' && st === 'Закрыта') || (t.status === 'Новая' && st === 'Отклонена')));
+  if (!ok){ toast('Недостаточно прав для этого действия', 'err'); renderTicketModal(); return; }
+  t.history.push({at:Date.now(), txt:'Статус: '+t.status+' → '+st+' ('+m.name+')'});
+  if (st === 'Закрыта' || st === 'Отклонена') t.closedAt = Date.now(); else t.closedAt = null;
+  t.status = st; t.updatedAt = Date.now();
+  ticketActionDone(t);
+  toast('Статус заявки '+t.id+': '+st, 'ok');
+}
+function ticketSetAssignee(uid){
+  const t = curT(), m = me();
+  if (!t || m.role !== 'admin') return;
+  t.assigneeId = uid;
+  t.history.push({at:Date.now(), txt:uid ? 'Назначен исполнитель: '+userName(uid)+' ('+m.name+')' : 'Исполнитель снят ('+m.name+')'});
+  if (uid && t.status === 'Новая'){
+    t.status = 'В работе';
+    t.history.push({at:Date.now(), txt:'Статус: Новая → В работе'});
+  }
+  t.updatedAt = Date.now();
+  ticketActionDone(t);
+  toast('Исполнитель обновлён', 'ok');
+}
+function ticketTake(){
+  const t = curT(), m = me();
+  if (!t || m.role !== 'spec' || t.assigneeId || t.status !== 'Новая') return;
+  t.assigneeId = m.id; t.status = 'В работе'; t.updatedAt = Date.now();
+  t.history.push({at:t.updatedAt, txt:'Назначен исполнитель: '+m.name});
+  t.history.push({at:t.updatedAt, txt:'Статус: Новая → В работе'});
+  ticketActionDone(t);
+  toast('Заявка взята в работу', 'ok');
+}
+function ticketSendCheck(){
+  const t = curT(), m = me();
+  if (!t || m.role !== 'spec' || t.assigneeId !== m.id || t.status !== 'В работе') return;
+  t.status = 'На проверке'; t.updatedAt = Date.now();
+  t.history.push({at:t.updatedAt, txt:'Статус: В работе → На проверке'});
+  ticketActionDone(t);
+  toast('Заявка отправлена на проверку заявителю', 'ok');
+}
+function ticketBackWork(){
+  const t = curT(), m = me();
+  if (!t || m.role !== 'spec' || t.assigneeId !== m.id || t.status !== 'На проверке') return;
+  t.status = 'В работе'; t.updatedAt = Date.now();
+  t.history.push({at:t.updatedAt, txt:'Статус: На проверке → В работе'});
+  ticketActionDone(t);
+  toast('Заявка возвращена в работу', 'ok');
+}
+function ticketApprove(){
+  const t = curT(), m = me();
+  if (!t || m.role !== 'user' || t.authorId !== m.id || t.status !== 'На проверке') return;
+  t.status = 'Закрыта'; t.closedAt = Date.now(); t.updatedAt = t.closedAt;
+  t.history.push({at:t.updatedAt, txt:'Статус: На проверке → Закрыта (заявитель подтвердил решение)'});
+  ticketActionDone(t);
+  toast('Спасибо! Заявка закрыта', 'ok');
+}
+function ticketCancel(){
+  const t = curT(), m = me();
+  if (!t || m.role !== 'user' || t.authorId !== m.id || t.status !== 'Новая') return;
+  confirmDlg('Отмена заявки', 'Отменить заявку '+t.id+'? Восстановить её можно будет только через администратора.', 'Отменить заявку', () => {
+    t.status = 'Отклонена'; t.closedAt = Date.now(); t.updatedAt = t.closedAt;
+    t.history.push({at:t.updatedAt, txt:'Статус: Новая → Отклонена (заявитель отменил заявку)'});
+    ticketActionDone(t);
+    toast('Заявка отменена', 'ok');
+  });
+}
+function ticketDelete(){
+  const t = curT(), m = me();
+  if (!t || m.role !== 'admin') return;
+  confirmDlg('Удаление заявки', 'Безвозвратно удалить заявку '+t.id+'? Рекомендуется вместо удаления использовать статус «Отклонена».', 'Удалить', () => {
+    DB.tickets = DB.tickets.filter(x => x.id !== t.id); save();
+    renderChrome(); renderContent();
+    toast('Заявка удалена', 'ok');
+  });
+}
+function startTicketEdit(){ S.editId = S.ticketModalId; renderTicketModal(); }
+function cancelTicketEdit(){ S.editId = null; renderTicketModal(); }
+function saveTicketEdit(){
+  const t = curT(), m = me();
+  if (!t) return;
+  if (!(m.role === 'admin' || (t.authorId === m.id && t.status === 'Новая'))){
+    toast('Недостаточно прав для редактирования', 'err'); S.editId = null; renderTicketModal(); return;
+  }
+  const title = $('et-title').value.trim();
+  const desc = $('et-desc').value.trim();
+  if (!title || !desc){ toast('Тема и описание не могут быть пустыми', 'err'); return; }
+  t.title = title; t.cat = $('et-cat').value;
+  const newPri = $('et-pri').value;
+  if (newPri !== t.pri){
+    t.pri = newPri; t.dueAt = t.createdAt + PRI[newPri].sla*H;
+    t.history.push({at:Date.now(), txt:'Приоритет изменён на «'+newPri+'», срок SLA пересчитан ('+m.name+')'});
+  }
+  t.desc = desc; t.updatedAt = Date.now();
+  t.history.push({at:t.updatedAt, txt:'Изменены данные заявки ('+m.name+')'});
+  S.editId = null; save(); renderTicketModal(); renderContent();
+  toast('Изменения сохранены', 'ok');
+}
+function addComment(){
+  const t = curT(), m = me();
+  if (!t || !canCommentT(t)) return;
+  const el = $('comment-text');
+  const txt = el.value.trim();
+  if (!txt){ toast('Комментарий пуст', 'err'); return; }
+  t.comments.push({at:Date.now(), whoId:m.id, txt});
+  t.updatedAt = Date.now();
+  save(); renderContent(); renderTicketModal();
+  toast('Комментарий добавлен', 'ok');
+}
+
+/* ── Пользователи (администратор) ── */
+function adminOnly(){
+  if (me().role !== 'admin'){ toast('Раздел доступен только администратору', 'err'); renderDash(); return false; }
+  return true;
+}
+function renderUsers(){
+  if (!adminOnly()) return;
+  const list = DB.users.slice().sort((a, b) => a.role.localeCompare(b.role) || a.name.localeCompare(b.name));
+  const rows = list.map(u => {
+    const assigned = DB.tickets.filter(t => t.assigneeId === u.id).length;
+    const authored = DB.tickets.filter(t => t.authorId === u.id).length;
+    const isSelf = u.id === me().id;
+    return '<tr><td><b>'+esc(u.name)+'</b><span class="sub">'+esc(u.post||'')+'</span></td>'+
+      '<td style="white-space:nowrap">'+esc(u.login)+'</td>'+
+      '<td><span class="chip" style="background:#e7efff;color:#1d4ed8">'+esc(ROLES[u.role])+'</span></td>'+
+      '<td style="white-space:nowrap">'+esc(u.phone||'—')+'</td>'+
+      '<td>автор: '+authored+' · исполнитель: '+assigned+'</td>'+
+      '<td style="white-space:nowrap"><button class="btn alt sm" onclick="userModal(\''+u.id+'\')">Изменить</button> '+
+      (isSelf ? '<span class="sub">текущий пользователь</span>' : '<button class="btn danger sm" onclick="deleteUser(\''+u.id+'\')">Удалить</button>')+'</td></tr>';
+  }).join('');
+  $('content').innerHTML = '<div class="toolbar" style="margin-bottom:4px">'+
+    '<p style="flex:1;margin:0;color:var(--muted);font-size:.9rem">Учётные записи сотрудников и специалистов. Пароли в демонстрационном прототипе хранятся открыто.</p>'+
+    '<button class="btn" onclick="userModal(null)">+ Добавить пользователя</button></div>'+
+    '<div class="table-wrap"><table><thead><tr><th>Сотрудник</th><th>Логин</th><th>Роль</th><th>Телефон</th><th>Заявки</th><th></th></tr></thead>'+
+    '<tbody>'+rows+'</tbody></table></div>';
+}
+function userModal(id){
+  const u = id ? userById(id) : null;
+  openModal('<div class="modal-head"><h3>'+(u ? 'Изменение пользователя' : 'Новый пользователь')+'</h3><button class="modal-x" onclick="closeModal()">✕</button></div>'+
+    '<div class="modal-body"><form onsubmit="saveUser(event)">'+
+    '<input type="hidden" id="eu-id" value="'+(u ? u.id : '')+'">'+
+    '<label class="field"><span>Фамилия, имя, отчество *</span><input id="eu-name" value="'+(u ? esc(u.name) : '')+'" required maxlength="80"></label>'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:0 12px">'+
+    '<label class="field"><span>Логин *</span><input id="eu-login" value="'+(u ? esc(u.login) : '')+'" required maxlength="30"></label>'+
+    '<label class="field"><span>Пароль '+(u ? '(оставьте пустым — не менять)' : '*')+'</span><input id="eu-pass" type="text" '+(u ? '' : 'required')+' maxlength="40"></label></div>'+
+    '<label class="field"><span>Роль *</span><select id="eu-role">'+
+    Object.keys(ROLES).map(r => '<option value="'+r+'"'+(u && u.role === r ? ' selected' : '')+'>'+ROLES[r]+'</option>').join('')+'</select></label>'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:0 12px">'+
+    '<label class="field"><span>Должность / подразделение</span><input id="eu-post" value="'+(u ? esc(u.post||'') : '')+'" maxlength="80"></label>'+
+    '<label class="field"><span>Телефон</span><input id="eu-phone" value="'+(u ? esc(u.phone||'') : '')+'" maxlength="30"></label></div>'+
+    '<div class="actions"><button class="btn" type="submit">Сохранить</button>'+
+    '<button class="btn alt" type="button" onclick="closeModal()">Отмена</button></div></form></div>');
+}
+function saveUser(e){
+  e.preventDefault();
+  if (me().role !== 'admin'){ toast('Недостаточно прав', 'err'); return; }
+  const id = $('eu-id').value;
+  const name = $('eu-name').value.trim();
+  const login = $('eu-login').value.trim().toLowerCase();
+  const pass = $('eu-pass').value;
+  const role = $('eu-role').value;
+  if (!name || !login || (!id && !pass)){ toast('Заполните обязательные поля', 'err'); return; }
+  if (DB.users.find(u => u.login.toLowerCase() === login && u.id !== id)){ toast('Логин уже занят', 'err'); return; }
+  if (id){
+    const u = userById(id);
+    u.name = name; u.login = login; u.role = role;
+    u.post = $('eu-post').value.trim(); u.phone = $('eu-phone').value.trim();
+    if (pass) u.pass = pass;
+    if (u.id === me().id) renderChrome();
+    toast('Изменения сохранены', 'ok');
+  } else {
+    DB.users.push({id:'u'+Date.now().toString(36), login, pass, role, name,
+      post:$('eu-post').value.trim(), phone:$('eu-phone').value.trim()});
+    toast('Пользователь добавлен', 'ok');
+  }
+  save(); closeModal(); renderUsers();
+}
+function deleteUser(id){
+  if (me().role !== 'admin'){ toast('Недостаточно прав', 'err'); return; }
+  if (id === me().id){ toast('Нельзя удалить свою учётную запись', 'err'); return; }
+  const u = userById(id);
+  if (!u) return;
+  confirmDlg('Удаление пользователя', 'Удалить учётную запись «'+u.name+'»? Заявки сохранятся, имя заявителя будет помечено как удалённое.', 'Удалить', () => {
+    DB.users = DB.users.filter(x => x.id !== id); save(); renderUsers();
+    toast('Пользователь удалён', 'ok');
+  });
+}
+
+/* ── Отчёты ── */
+function renderReports(){
+  const list = DB.tickets;
+  const closed = list.filter(t => t.status === 'Закрыта' && t.closedAt);
+  const open = list.filter(t => OPEN.indexOf(t.status) >= 0);
+  const overdue = open.filter(isOverdue);
+  const avgClosed = closed.length ? closed.reduce((s, t) => s + (t.closedAt - t.createdAt), 0)/closed.length : 0;
+  const inSla = closed.filter(t => t.closedAt <= t.dueAt).length;
+  const sla = closed.length ? Math.round(inSla/closed.length*100) : 100;
+  const stats = [
+    ['Закрыто всего', closed.length, 'ok'],
+    ['Открыто сейчас', open.length, 'acc'],
+    ['Просрочено', overdue.length, overdue.length ? 'err' : 'ok'],
+    ['Среднее время закрытия', closed.length ? fmtDur(avgClosed) : '—', 'acc'],
+    ['Соблюдение SLA', sla+'%', sla >= 80 ? 'ok' : 'warn']
+  ];
+  let html = '<div class="stats">' + stats.map(s =>
+    '<div class="stat '+(s[2]||'')+'"><div class="n">'+ (typeof s[1] === 'number' ? s[1] : esc(s[1])) +'</div><div class="t">'+esc(s[0])+'</div></div>').join('') + '</div>';
+  const catItems = CATS.map(c => ({label:c, val:list.filter(t => t.cat === c).length, color:'#2563eb'}));
+  html += '<div class="panel"><h3>Распределение заявок по категориям</h3>'+barsHtml(catItems)+'</div>';
+  const specs = DB.users.filter(u => u.role === 'spec');
+  html += '<div class="panel"><h3>Работа специалистов</h3><div class="table-wrap"><table><thead>'+
+    '<tr><th>Специалист</th><th>Назначено</th><th>Закрыто</th><th>Среднее время</th><th>Закрыто в срок</th><th>Просрочено (активные)</th></tr></thead><tbody>'+
+    specs.map(u => {
+      const mine = list.filter(t => t.assigneeId === u.id);
+      const myClosed = mine.filter(t => t.status === 'Закрыта' && t.closedAt);
+      const avg = myClosed.length ? fmtDur(myClosed.reduce((s, t) => s + (t.closedAt - t.createdAt), 0)/myClosed.length) : '—';
+      const onTime = myClosed.filter(t => t.closedAt <= t.dueAt).length;
+      const myOver = mine.filter(t => OPEN.indexOf(t.status) >= 0 && isOverdue(t)).length;
+      return '<tr><td><b>'+esc(u.name)+'</b></td><td>'+mine.length+'</td><td>'+myClosed.length+'</td><td>'+avg+'</td>'+
+        '<td>'+onTime+' из '+myClosed.length+'</td><td>'+(myOver ? '<span style="color:#b91c1c;font-weight:700">'+myOver+'</span>' : '0')+'</td></tr>';
+    }).join('')+'</tbody></table></div></div>';
+  html += '<div class="panel"><h3>Срез по категориям</h3><div class="table-wrap"><table><thead>'+
+    '<tr><th>Категория</th><th>Всего</th><th>Открыто</th><th>Закрыто</th><th>Среднее время</th></tr></thead><tbody>'+
+    CATS.map(c => {
+      const cl = list.filter(t => t.cat === c && t.status === 'Закрыта' && t.closedAt);
+      const op = list.filter(t => t.cat === c && OPEN.indexOf(t.status) >= 0);
+      const avg = cl.length ? fmtDur(cl.reduce((s, t) => s + (t.closedAt - t.createdAt), 0)/cl.length) : '—';
+      return '<tr><td>'+esc(c)+'</td><td>'+list.filter(t => t.cat === c).length+'</td><td>'+op.length+'</td><td>'+cl.length+'</td><td>'+avg+'</td></tr>';
+    }).join('')+'</tbody></table></div></div>';
+  $('content').innerHTML = html;
+}
+
+/* ── Настройки (администратор) ── */
+function renderSettings(){
+  if (!adminOnly()) return;
+  const size = Math.round((localStorage.getItem(KEY) || '').length/1024*10)/10;
+  $('content').innerHTML = '<div class="panel"><h3>Резервное копирование данных</h3>'+
+    '<p style="margin:0 0 12px;color:var(--muted);font-size:.9rem">Все данные хранятся в браузере (localStorage). Регулярно сохраняйте резервную копию — файл можно восстановить на любом компьютере.</p>'+
+    '<div class="actions"><button class="btn" onclick="exportData()">Скачать резервную копию (JSON)</button>'+
+    '<label class="btn alt" style="cursor:pointer">Восстановить из файла<input type="file" accept=".json" style="display:none" onchange="importData(this)"></label></div></div>'+
+    '<div class="panel"><h3>Демонстрационные данные</h3>'+
+    '<p style="margin:0 0 12px;color:var(--muted);font-size:.9rem">Сброс вернёт исходный набор заявок и учётных записей (даты будут пересчитаны от текущего времени). Все изменения будут потеряны.</p>'+
+    '<div class="actions"><button class="btn danger" onclick="resetDemo()">Сбросить к демо-данным</button></div></div>'+
+    '<div class="panel"><h3>О системе</h3><dl class="kv" style="margin-bottom:0">'+
+    '<div><b>Продукт</b><span>Система учёта заявок технической поддержки</span></div>'+
+    '<div><b>Версия</b><span>1.0 (одностраничный прототип)</span></div>'+
+    '<div><b>Хранилище</b><span>'+DB.tickets.length+' заявок, '+DB.users.length+' учётных записей · '+size+' КБ</span></div>'+
+    '<div><b>Разработчик</b><span>Шушанян Эльвира Александровна, гр. И3А · практика ПМ.06, 2026</span></div></dl></div>';
+}
+function exportData(){
+  if (me().role !== 'admin'){ toast('Недостаточно прав', 'err'); return; }
+  const a = document.createElement('a');
+  const blob = new Blob([JSON.stringify(DB, null, 2)], {type:'application/json'});
+  a.href = URL.createObjectURL(blob);
+  a.download = 'supportdesk-backup-'+fmtD(Date.now()).split('.').reverse().join('-')+'.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  toast('Резервная копия сформирована', 'ok');
+}
+function importData(input){
+  if (me().role !== 'admin'){ toast('Недостаточно прав', 'err'); return; }
+  const f = input.files && input.files[0];
+  input.value = '';
+  if (!f) return;
+  f.text().then(txt => {
+    const d = JSON.parse(txt);
+    if (!d || d.v !== 1 || !Array.isArray(d.users) || !Array.isArray(d.tickets)) throw new Error('bad');
+    DB = d;
+    if (DB.session && !userById(DB.session.userId)) DB.session = null;
+    save();
+    if (!me()){ logout(); toast('Данные восстановлены; выполните вход', 'ok'); }
+    else { renderChrome(); go('dash'); toast('Данные восстановлены из резервной копии', 'ok'); }
+  }).catch(() => toast('Файл не распознан: нужна резервная копия этого продукта', 'err'));
+}
+function resetDemo(){
+  if (me().role !== 'admin'){ toast('Недостаточно прав', 'err'); return; }
+  confirmDlg('Сброс демо-данных', 'Все заявки и учётные записи будут заменены исходным демонстрационным набором. Продолжить?', 'Сбросить', () => {
+    DB = seed(); save();
+    logout();
+    renderDemoAccounts();
+    toast('Демо-данные восстановлены; выполните вход', 'ok');
+  });
+}
+
+/* ── Запуск ── */
+function boot(){
+  load();
+  $('login-form').addEventListener('submit', loginSubmit);
+  $('side-nav').addEventListener('click', e => { const b = e.target.closest('[data-nav]'); if (b) go(b.dataset.nav); });
+  $('mob-nav').addEventListener('click', e => { const b = e.target.closest('[data-nav]'); if (b) go(b.dataset.nav); });
+  renderDemoAccounts();
+  if (DB.session && userById(DB.session.userId)) enterApp();
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+else boot();
+</script>
+</body>
+</html>
